@@ -1,0 +1,13 @@
+idf_component_register(
+    SRCS
+        "app_main.c"
+        "intellora_board.c"
+        "intellora_config.c"
+        "intellora_protocol.c"
+        "intellora_web.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        esp_http_server
+        json
+)

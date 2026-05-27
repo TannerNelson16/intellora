@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Intellora{% endblock %}
+{% block content %}
+<main class="dashboard-main">
+  <section class="container dashboard-shell">
+    <div class="dashboard-top">
+      <div>
+        <p class="eyebrow">Operator dashboard</p>
+        <h1>{{ current_user.username }}'s network</h1>
+        <p class="lead-tight">This is the initial control surface for your LoRa server. It already supports account login and user-owned stations.</p>
+      </div>
+      <div class="dashboard-sidecar">
+        <div class="stat-strip">
+          <div class="mini-stat">
+            <span>Stations</span>
+            <strong>{{ stations|length }}</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Online</span>
+            <strong>{{ online_count }}</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Sensors</span>
+            <strong>{{ sensor_count }}</strong>
+          </div>
+        </div>
+        <a class="button button-secondary dashboard-settings-link" href="{{ url_for('settings') }}">Open Settings</a>
+      </div>
+    </div>
+
+    <section class="dashboard-grid">
+      <article class="dashboard-card wide-card">
+        <div class="card-header">
+          <h2>Base stations</h2>
+          <span>Account-owned gateways</span>
+        </div>
+        <div class="provisioning-banner">
+          <div>
+            <strong>Add a new base station</strong>
+            <p>Create an adoption token, join the `intellora_base` access point, then complete setup from the station local page.</p>
+          </div>
+          <form method="post" action="{{ url_for('create_station') }}" class="station-create-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input name="station_name" type="text" placeholder="Shop Gateway" minlength="3" required />
+            <button class="button button-primary" type="submit">Add Base Station</button>
+          </form>
+        </div>
+        {% if latest_station_adoption %}
+          <div class="token-card">
+            <span class="eyebrow">Provisioning token</span>
+            <strong>{{ latest_station_adoption.station_name }}</strong>
+            <code>{{ latest_station_adoption.token }}</code>
+            <p>Connect your phone or laptop to `intellora_base`, open the base station page, enter this token, then provide Wi-Fi credentials or keep the station in AP mode.</p>
+          </div>
+        {% endif %}
+        {% if stations %}
+          <div class="station-list">
+            {% for station in stations %}
+              <div class="station-row">
+                <div>
+                  <strong>{{ station.station_name }}</strong>
+                  <p>{{ station.station_key }} · {{ station.adoption_state|replace('_', ' ')|title }}</p>
+                </div>
+                <div>
+                  <strong>{{ station.connectivity }}</strong>
+                  <p>{{ station.firmware_version or "Unreported firmware" }}</p>
+                </div>
+                <div>
+                  <strong>Last seen</strong>
+                  <p>{{ station.last_seen_at.strftime("%Y-%m-%d %H:%M UTC") if station.last_seen_at else "Waiting for first check-in" }}</p>
+                </div>
+              </div>
+              <div class="station-detail-grid">
+                <div class="station-detail">
+                  <span>Local dashboard</span>
+                  <strong>{{ station.local_ip_address or "Not reported yet" }}</strong>
+                </div>
+                <div class="station-detail">
+                  <span>MQTT source</span>
+                  <strong>{{ station_mqtt[station.base_id].source|title }}</strong>
+                </div>
+                <div class="station-detail">
+                  <span>MQTT status</span>
+                  <strong>{{ "Enabled" if station_mqtt[station.base_id].enabled else "Disabled" }}</strong>
+                </div>
+                <div class="station-detail">
+                  <span>Sensors</span>
+                  <strong>{{ station.sensors|length }}</strong>
+                </div>
+              </div>
+              <form method="post" action="{{ url_for('update_station_mqtt', base_id=station.base_id) }}" class="mqtt-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="mqtt_use_account_settings" value="0" />
+                <label class="checkbox-row"><input type="checkbox" name="mqtt_use_account_settings" value="1" {% if station.mqtt_use_account_settings %}checked{% endif %} /> Use account MQTT settings</label>
+                <div class="form-grid compact-grid">
+                  <label><span>Enable MQTT</span><input type="hidden" name="mqtt_enabled" value="0" /><input type="checkbox" name="mqtt_enabled" value="1" {% if station.mqtt_enabled %}checked{% endif %} /></label>
+                  <label><span>Broker host</span><input name="mqtt_host" type="text" value="{{ station.mqtt_host or '' }}" placeholder="192.168.1.20" /></label>
+                  <label><span>Port</span><input name="mqtt_port" type="number" min="1" max="65535" value="{{ station.mqtt_port or 1883 }}" /></label>
+                  <label><span>Username</span><input name="mqtt_username" type="text" value="{{ station.mqtt_username or '' }}" /></label>
+                  <label><span>Password</span><input name="mqtt_password" type="password" value="{{ station.mqtt_password or '' }}" /></label>
+                  <label><span>Topic prefix</span><input name="mqtt_topic_prefix" type="text" value="{{ station.mqtt_topic_prefix or 'intellora' }}" /></label>
+                </div>
+                <input type="hidden" name="mqtt_tls_enabled" value="0" />
+                <label class="checkbox-row"><input type="checkbox" name="mqtt_tls_enabled" value="1" {% if station.mqtt_tls_enabled %}checked{% endif %} /> Use TLS</label>
+                <button class="button button-secondary" type="submit">Save Station MQTT</button>
+              </form>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="empty-state">No base stations are assigned yet. This account shell is ready for provisioning endpoints next.</p>
+        {% endif %}
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-header">
+          <h2>Adoption flow</h2>
+        </div>
+        <ul class="feature-list">
+          <li>Start from this dashboard or the future Android app.</li>
+          <li>Join `intellora_base` and set home Wi-Fi credentials or leave the station as AP-only.</li>
+          <li>The adopted station then exposes its own local dashboard and syncs with this cloud view.</li>
+        </ul>
+      </article>
+
+      {% if demo_account_enabled %}
+        <article class="dashboard-card">
+          <div class="card-header">
+            <h2>Demo access</h2>
+          </div>
+          <p class="supporting-copy">
+            A seed account is enabled for local testing only.
+          </p>
+          <p class="demo-credentials">Username: <strong>demo</strong></p>
+        </article>
+      {% endif %}
+
+      <article class="dashboard-card">
+        <div class="card-header">
+          <h2>Account settings</h2>
+          <span>Profile and security</span>
+        </div>
+        <p class="supporting-copy">Manage account-level actions, review permanent changes, and access the dedicated deletion flow from settings.</p>
+        <a class="button button-secondary button-block" href="{{ url_for('settings') }}">Go to Settings</a>
+      </article>
+    </section>
+  </section>
+</main>
+{% endblock %}

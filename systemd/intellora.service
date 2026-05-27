@@ -1,0 +1,17 @@
+[Unit]
+Description=Intellora Gunicorn
+After=network.target
+
+[Service]
+User=nelsonserver
+Group=www-data
+WorkingDirectory=/home/nelsonserver/websites/intellora
+Environment="PATH=/home/nelsonserver/websites/intellora/venv/bin"
+Environment="GUNICORN_BIND=127.0.0.1:8580"
+Environment="INTELLORA_ENV_FILE=/home/nelsonserver/.config/intellora/intellora.env"
+ExecStart=/home/nelsonserver/websites/intellora/venv/bin/gunicorn -c gunicorn_config.py wsgi:app
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

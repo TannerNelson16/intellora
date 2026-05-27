@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Intellora | LoRa Sensor Platform{% endblock %}
+{% block content %}
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Base station to cloud visibility</p>
+        <h1>Operate custom LoRa sensor networks from one unified control surface.</h1>
+        <p class="lead">
+          Intellora is the server layer for your base stations, field sensors, and customer accounts.
+          Provision stations, watch live telemetry, and manage alerts from a web dashboard built for operators.
+        </p>
+        <div class="hero-actions">
+          {% if current_user.is_authenticated %}
+            <a class="button button-primary" href="{{ url_for('dashboard') }}">Open Dashboard</a>
+          {% else %}
+            <a class="button button-primary" href="{{ url_for('register') }}">Create Account</a>
+            <a class="button button-secondary" href="{{ url_for('login') }}">Login</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="hero-panel">
+        <div class="signal-cluster">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="panel-stat">
+          <strong>Gateway Link</strong>
+          <span>Connected</span>
+        </div>
+        <div class="panel-stat">
+          <strong>Telemetry</strong>
+          <span>Live uplinks from custom LoRa devices</span>
+        </div>
+        <div class="panel-stat">
+          <strong>Accounts</strong>
+          <span>MySQL-backed users and station ownership</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="highlights">
+    <div class="container card-grid">
+      {% for item in highlights %}
+        <article class="info-card">
+          <h2>{{ item.value }}</h2>
+          <p>{{ item.label }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="architecture">
+    <div class="container split-panel">
+      <div>
+        <p class="eyebrow">Platform shape</p>
+        <h2>Designed for custom stations, remote sensing, and operator workflows.</h2>
+        <ul class="feature-list">
+          <li>Base stations connect back to this server and stay associated with account owners.</li>
+          <li>Sensor readings can be surfaced by station, type, signal quality, and last contact time.</li>
+          <li>The dashboard is positioned to expand into alerting, provisioning, and fleet diagnostics.</li>
+        </ul>
+      </div>
+      <div class="stack-card">
+        <div class="stack-row"><span>Device Layer</span><strong>Custom LoRa sensors</strong></div>
+        <div class="stack-row"><span>Gateway Layer</span><strong>Base station uplink</strong></div>
+        <div class="stack-row"><span>Server Layer</span><strong>Flask + MySQL</strong></div>
+        <div class="stack-row"><span>Operator Layer</span><strong>Account dashboard</strong></div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

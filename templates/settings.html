@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Settings | Intellora{% endblock %}
+{% block content %}
+<main class="dashboard-main">
+  <section class="container dashboard-shell settings-shell">
+    <div class="settings-top">
+      <div>
+        <p class="eyebrow">Settings</p>
+        <h1>Account controls</h1>
+        <p class="lead-tight">Review identity details, security-sensitive actions, and any permanent account changes from one place.</p>
+      </div>
+      <a class="button button-secondary" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </div>
+
+    <section class="settings-grid">
+      <article class="dashboard-card">
+        <div class="card-header">
+          <h2>Account summary</h2>
+          <span>Current operator profile</span>
+        </div>
+        <div class="settings-list">
+          <div class="settings-row">
+            <span>Username</span>
+            <strong>{{ current_user.username }}</strong>
+          </div>
+          <div class="settings-row">
+            <span>Email</span>
+            <strong>{{ current_user.email }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-header">
+          <h2>Account MQTT</h2>
+          <span>Primary Home Assistant broker settings</span>
+        </div>
+        <p class="supporting-copy">Stations can inherit these credentials automatically, or override them locally and from the dashboard.</p>
+        <form method="post" action="{{ url_for('update_account_mqtt') }}" class="mqtt-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="mqtt_enabled" value="0" />
+          <label class="checkbox-row"><input type="checkbox" name="mqtt_enabled" value="1" {% if current_user.mqtt_enabled %}checked{% endif %} /> Enable MQTT publishing for this account</label>
+          <div class="form-grid compact-grid">
+            <label><span>Broker host</span><input name="mqtt_host" type="text" value="{{ current_user.mqtt_host or '' }}" placeholder="192.168.1.20" /></label>
+            <label><span>Port</span><input name="mqtt_port" type="number" min="1" max="65535" value="{{ current_user.mqtt_port or 1883 }}" /></label>
+            <label><span>Username</span><input name="mqtt_username" type="text" value="{{ current_user.mqtt_username or '' }}" /></label>
+            <label><span>Password</span><input name="mqtt_password" type="password" value="{{ current_user.mqtt_password or '' }}" /></label>
+            <label><span>Topic prefix</span><input name="mqtt_topic_prefix" type="text" value="{{ current_user.mqtt_topic_prefix or 'intellora' }}" /></label>
+          </div>
+          <input type="hidden" name="mqtt_tls_enabled" value="0" />
+          <label class="checkbox-row"><input type="checkbox" name="mqtt_tls_enabled" value="1" {% if current_user.mqtt_tls_enabled %}checked{% endif %} /> Use TLS</label>
+          <button class="button button-secondary" type="submit">Save Account MQTT</button>
+        </form>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-header">
+          <h2>Station inventory</h2>
+          <span>Linked appliances and local dashboards</span>
+        </div>
+        {% if stations %}
+          <div class="settings-list">
+            {% for station in stations %}
+              <div class="settings-row settings-station-row">
+                <div>
+                  <span>{{ station.station_name }}</span>
+                  <strong>{{ station.adoption_state|replace('_', ' ')|title }}</strong>
+                </div>
+                <div>
+                  <span>Local IP</span>
+                  <strong>{{ station.local_ip_address or "Pending" }}</strong>
+                </div>
+                <div>
+                  <span>MQTT mode</span>
+                  <strong>{{ "Account" if station.mqtt_use_account_settings else "Station" }}</strong>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="supporting-copy">No adopted stations yet.</p>
+        {% endif %}
+      </article>
+
+      <article class="dashboard-card danger-card settings-danger-card">
+        <div class="card-header">
+          <h2>Danger zone</h2>
+          <span>Permanent removal</span>
+        </div>
+        <p class="supporting-copy">
+          Deleting your account removes your login, verification history, base stations, and sensor records. This cannot be undone.
+        </p>
+        <div class="danger-checklist">
+          <div class="danger-check">Deletes all base stations owned by this account</div>
+          <div class="danger-check">Removes associated sensors and verification records</div>
+          <div class="danger-check">Signs you out immediately after deletion</div>
+        </div>
+        <form method="post" action="{{ url_for('delete_account') }}" class="danger-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="danger-form-grid">
+            <div>
+              <label for="delete-password">Current password</label>
+              <input id="delete-password" name="password" type="password" autocomplete="current-password" required />
+            </div>
+            <div>
+              <label for="delete-confirmation">Type DELETE to confirm</label>
+              <input id="delete-confirmation" name="confirmation" type="text" autocapitalize="characters" spellcheck="false" required />
+            </div>
+          </div>
+          <div class="danger-callout">
+            <strong>Final confirmation</strong>
+            <p>Only continue if you want Intellora to remove this account and all of its owned data.</p>
+          </div>
+          <button class="button danger-button" type="submit">Delete Account Permanently</button>
+        </form>
+      </article>
+    </section>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Verify Email | Intellora{% endblock %}
+{% block content %}
+<main class="auth-main">
+  <section class="container auth-wrap">
+    <div class="auth-card">
+      <p class="eyebrow">Verification required</p>
+      <h1>Check your inbox.</h1>
+      <p class="auth-copy">
+        We sent a verification link to <strong>{{ pending_email }}</strong>. Open it to activate your Intellora account and unlock the dashboard.
+      </p>
+      <div class="verification-panel">
+        <p class="supporting-copy">The link expires after 24 hours. If the email has not arrived yet, you can resend it below.</p>
+        <form method="post" action="{{ url_for('resend_verification') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button class="button button-primary button-block" type="submit">Resend Verification Email</button>
+        </form>
+      </div>
+      <p class="auth-foot">Already verified? <a href="{{ url_for('login') }}">Return to login</a>.</p>
+    </div>
+  </section>
+</main>
+{% endblock %}
