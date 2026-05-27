@@ -1,34 +1,41 @@
-# Intellora
+# Intellora Personal Workspace
 
-Initial Flask web interface for the Intellora LoRa sensor platform.
+A centralized personal dashboard, wikifile reader, and organizer designed to run as a local server service on NelsonServer.
 
-## Current scope
+---
 
-- Marketing/overview homepage
-- User registration, login, logout
-- MySQL-backed SQLAlchemy models for users, base stations, and sensors
-- Protected dashboard shell with seeded demo data
+## 🚀 Key Features
+* Tailored custom software architecture optimized for NelsonServer.
+* Robust configuration models with clean environment variable fallback systems.
+* Seamless integration with self-hosted bare repository networks and off-site cloud backups.
 
-## Local setup
+---
 
-1. Create a virtualenv and install `requirements.txt`.
-2. For local development only, copy `.env.example` to `.env` and update `SECRET_KEY` plus `DATABASE_URL`.
-3. Create the MySQL database/user from `schema.sql`.
-4. Run `python app.py` or `gunicorn -c gunicorn_config.py wsgi:app`.
+## 🛠️ Technology Stack
+* **Core**: Python, Flask, SQLite database, Systemd automation integrations
+* **Environment**: Linux Server deployment compatibility.
 
-## Deployment files
+---
 
-- `systemd/intellora.service` runs Gunicorn from this project venv on `127.0.0.1:8580`.
-- `nginx/intellora.conf` proxies `intellora.net` and `www.intellora.net` to Gunicorn and serves `/static/` directly.
+## 📦 Local Installation & Setup
 
-## Production secrets
+1. Set up dependencies: `pip install -r requirements.txt`
+2. Start server: `python wsgi.py`
+3. Service setup available in `templates/intellora.service`
 
-- Production should not keep secrets in `/home/nelsonserver/websites/intellora/.env`.
-- The systemd service is configured to read secrets from `/home/nelsonserver/.config/intellora/intellora.env` via `INTELLORA_ENV_FILE`.
-- Keep that file mode `600` and owned by `nelsonserver`.
+---
 
-## Security notes
+## 📡 NelsonServer Dual-Push Deployment Configuration
 
-- Production should keep `ENABLE_DEMO_ACCOUNT=false`.
-- Session cookies are intended to be secure-only behind HTTPS.
-- Auth forms now require CSRF tokens and rate-limit login/registration attempts.
+This repository is configured with **automatic local & cloud synchronization**! 
+
+* **Local bare repository**: `/srv/git/intellora.git`
+* **GitHub remote**: `git@github.com:TannerNelson16/intellora.git`
+
+### Secure Dual-Push
+Whenever you run `git push origin`, it instantly and securely uploads your commits to **both** your local private bare repository on NelsonServer and your off-site GitHub account in a single step!
+
+```bash
+git push origin main
+```
+*Your secrets, `.env` config credentials, and local databases are protected locally in your `.gitignore` shield, ensuring only clean source code reaches GitHub.*
